@@ -8,15 +8,6 @@ services:
     depends_on:
       - lb
       - db
-  client-1:
-    build:
-      context: /client-1
-      dockerfile: Dockerfile
-    ports:
-      - "8011:8011"
-    depends_on:
-      - lb
-      - db
   lb:
     build:
       context: /loadbalancer
