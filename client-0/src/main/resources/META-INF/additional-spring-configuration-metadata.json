@@ -1,0 +1,22 @@
+{"properties": [
+  {
+    "name": "tls.key.generator",
+    "type": "java.math.BigInteger",
+    "description": "A description for 'tls.key.generator'"
+  },
+  {
+    "name": "tls.key.prime",
+    "type": "java.math.BigInteger",
+    "description": "A description for 'tls.key.prime'"
+  },
+  {
+    "name": "client-id",
+    "type": "java.lang.Long",
+    "description": "A description for 'client-id'"
+  },
+  {
+    "name": "tls.key.privateKey",
+    "type": "java.math.BigInteger",
+    "description": "A description for 'tls.key.privateKey'"
+  }
+]}
