@@ -6,6 +6,7 @@ import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.DependsOn;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,6 +29,7 @@ import jakarta.servlet.http.HttpServletRequest;
 
 
 @RestController
+@DependsOn("preloadEnvConfig")
 public class Controller {
 
 	@Value("${tls.key.prime}")
@@ -51,8 +53,7 @@ public class Controller {
 	}
 	@GetMapping("/public")
 	public ResponseEntity<?> generatePublicKey() {
-		BigInteger publicKey = this.generator.modPow(this.privateKey, this.prime);
-		return ResponseEntity.ok(this.publicKeyRepo.save(new PublicKey_Entity(this.clientId, publicKey)));
+		return ResponseEntity.ok(this.publicKeyRepo.findById(this.clientId));
 	}
 	@PostMapping("/receive")
 	public String receivePayload(@RequestBody PayloadObject encryptedPayload, @RequestParam("sender") String sender_client_id) throws StreamReadException, DatabindException, JsonProcessingException, IOException {
@@ -78,7 +79,7 @@ public class Controller {
 		BigInteger symKey = publicKey.modPow(this.privateKey, this.prime);
 		System.out.println("SYM KEY = "+symKey);
 		byte[] payloadByteArr = this.mapper.writeValueAsBytes(payload);
-		int xorMask = symKey.intValue() & 0xFF;
+		int xorMask = symKey.intValue() & 0xFF; //ANDing the signed integer value with 0xFF to get the last unsigned 8 bits
 		for(int i=0;i<payloadByteArr.length;i++) {
 			payloadByteArr[i] = Integer.valueOf(Byte.valueOf(payloadByteArr[i]).intValue() ^ xorMask).byteValue();
 		}
